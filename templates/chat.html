@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chat - ControlSport</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #faf5ff 0%, #ffffff 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .chat-container {
+            width: 100%;
+            max-width: 1000px;
+            height: 90vh;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(138, 43, 226, 0.15);
+            display: flex;
+            overflow: hidden;
+            border: 1px solid #e8d5ff;
+        }
+
+        /* Sidebar de chats */
+        .chats-sidebar {
+            width: 300px;
+            background: #faf5ff;
+            border-right: 2px solid #e8d5ff;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar-header {
+            padding: 20px;
+            border-bottom: 2px solid #e8d5ff;
+        }
+
+        .sidebar-header h3 {
+            color: #6a0dad;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .sidebar-header h3 i {
+            font-size: 20px;
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: #8a2be2;
+            text-decoration: none;
+            font-size: 14px;
+            margin-bottom: 15px;
+            padding: 5px 10px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .back-btn:hover {
+            background: #e8d5ff;
+        }
+
+        .chats-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px;
+        }
+
+        .chat-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 15px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 5px;
+            position: relative;
+        }
+
+        .chat-item:hover {
+            background: #e8d5ff;
+        }
+
+        .chat-item.active {
+            background: linear-gradient(135deg, #8a2be2, #6a0dad);
+        }
+
+        .chat-item.active .chat-name,
+        .chat-item.active .chat-last-message,
+        .chat-item.active .chat-time {
+            color: white;
+        }
+
+        .chat-avatar {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #8a2be2, #b87cf7);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 18px;
+        }
+
+        .chat-info {
+            flex: 1;
+            overflow: hidden;
+        }
+
+        .chat-name {
+            font-weight: 600;
+            color: #6a0dad;
+            margin-bottom: 3px;
+        }
+
+        .chat-last-message {
+            font-size: 13px;
+            color: #888;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .chat-meta {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 5px;
+        }
+
+        .chat-time {
+            font-size: 11px;
+            color: #aaa;
+        }
+
+        .unread-badge {
+            background: #dc3545;
+            color: white;
+            font-size: 11px;
+            padding: 2px 6px;
+            border-radius: 10px;
+            min-width: 18px;
+            text-align: center;
+        }
+
+        /* Área de chat principal */
+        .chat-main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: white;
+        }
+
+        .chat-header {
+            padding: 20px;
+            border-bottom: 2px solid #e8d5ff;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .chat-user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .chat-user-avatar {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #8a2be2, #b87cf7);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 20px;
+        }
+
+        .chat-user-details h2 {
+            color: #6a0dad;
+            font-size: 18px;
+            margin-bottom: 3px;
+        }
+
+        .chat-user-details p {
+            color: #888;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .chat-user-details p i {
+            font-size: 12px;
+            color: #8a2be2;
+        }
+
+        .curso-badge {
+            background: #f5f0ff;
+            color: #8a2be2;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .messages-area {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .message {
+            display: flex;
+            margin-bottom: 10px;
+        }
+
+        .message.sent {
+            justify-content: flex-end;
+        }
+
+        .message.received {
+            justify-content: flex-start;
+        }
+
+        .message-content {
+            max-width: 70%;
+            padding: 12px 18px;
+            border-radius: 18px;
+            position: relative;
+        }
+
+        .message.sent .message-content {
+            background: linear-gradient(135deg, #8a2be2, #6a0dad);
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+
+        .message.received .message-content {
+            background: #f5f0ff;
+            color: #333;
+            border-bottom-left-radius: 4px;
+        }
+
+        .message-text {
+            margin-bottom: 5px;
+            line-height: 1.4;
+        }
+
+        .message-time {
+            font-size: 10px;
+            opacity: 0.7;
+            text-align: right;
+        }
+
+        .message.sent .message-time {
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .message.received .message-time {
+            color: #888;
+        }
+
+        .message-status {
+            font-size: 10px;
+            margin-left: 5px;
+        }
+
+        /* Input de mensaje */
+        .message-input-area {
+            padding: 20px;
+            border-top: 2px solid #e8d5ff;
+            display: flex;
+            gap: 15px;
+        }
+
+        .message-input-area input {
+            flex: 1;
+            padding: 15px 20px;
+            border: 2px solid #e8d5ff;
+            border-radius: 25px;
+            font-size: 15px;
+            transition: all 0.3s ease;
+            background: #faf5ff;
+        }
+
+        .message-input-area input:focus {
+            outline: none;
+            border-color: #8a2be2;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(138, 43, 226, 0.1);
+        }
+
+        .message-input-area button {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #8a2be2, #6a0dad);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .message-input-area button:hover {
+            transform: scale(1.1);
+            box-shadow: 0 5px 15px rgba(138, 43, 226, 0.3);
+        }
+
+        .message-input-area button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .no-chat-selected {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #ccc;
+        }
+
+        .no-chat-selected i {
+            font-size: 80px;
+            margin-bottom: 20px;
+            color: #e8d5ff;
+        }
+
+        .no-chat-selected p {
+            font-size: 16px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .chat-container {
+                flex-direction: column;
+            }
+            
+            .chats-sidebar {
+                width: 100%;
+                height: 200px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="chat-container">
+        <!-- Sidebar de chats -->
+        <div class="chats-sidebar">
+            <div class="sidebar-header">
+                <a href="/panel_{{ usuario.user_rol.lower() }}" class="back-btn">
+                    <i class="fas fa-arrow-left"></i> Volver al panel
+                </a>
+                <h3>
+                    <i class="fas fa-comments"></i>
+                    Mis conversaciones
+                </h3>
+            </div>
+            
+            <div class="chats-list" id="chatsList">
+                <div style="text-align: center; padding: 20px; color: #888;">
+                    <i class="fas fa-spinner fa-spin"></i> Cargando chats...
+                </div>
+            </div>
+        </div>
+        
+        <!-- Área de chat principal -->
+        <div class="chat-main" id="chatMain">
+            {% if otro_usuario %}
+                <!-- Chat específico -->
+                <div class="chat-header">
+                    <div class="chat-user-info">
+                        <div class="chat-user-avatar">
+                            {{ otro_usuario.nombre[:2].upper() }}
+                        </div>
+                        <div class="chat-user-details">
+                            <h2>{{ otro_usuario.nombre }}</h2>
+                            <p>
+                                <i class="fas fa-user-tag"></i>
+                                {{ otro_usuario.rol }}
+                            </p>
+                        </div>
+                    </div>
+                    {% if curso %}
+                        <div class="curso-badge">
+                            <i class="fas fa-book"></i>
+                            {{ curso.nombre }}
+                        </div>
+                    {% endif %}
+                </div>
+                
+                <div class="messages-area" id="messagesArea">
+                    <!-- Mensajes cargados dinámicamente -->
+                </div>
+                
+                <div class="message-input-area">
+                    <input type="text" id="messageInput" placeholder="Escribe un mensaje..." 
+                           onkeypress="if(event.key === 'Enter') sendMessage()">
+                    <button onclick="sendMessage()" id="sendButton">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+            {% else %}
+                <div class="no-chat-selected">
+                    <i class="fas fa-comments"></i>
+                    <p>Selecciona una conversación para comenzar</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <script>
+        // Datos del usuario actual
+        const currentUser = {
+            id: '{{ usuario.user_id }}',
+            nombre: '{{ usuario.user_name }}',
+            rol: '{{ usuario.user_rol }}'
+        };
+        
+        {% if otro_usuario %}
+        // Datos del otro usuario (si existe)
+        const otroUsuario = {
+            id: '{{ otro_usuario.id }}',
+            nombre: '{{ otro_usuario.nombre }}',
+            rol: '{{ otro_usuario.rol }}'
+        };
+        
+        const cursoCodigo = '{{ curso.codigo if curso else "" }}';
+        {% endif %}
+        
+        let chatInterval = null;
+
+        // Cargar lista de chats
+        function loadChats() {
+            fetch('/mis_chats')
+                .then(response => response.json())
+                .then(chats => {
+                    const chatsList = document.getElementById('chatsList');
+                    
+                    if (chats.length === 0) {
+                        chatsList.innerHTML = `
+                            <div style="text-align: center; padding: 30px; color: #888;">
+                                <i class="fas fa-inbox" style="font-size: 40px; margin-bottom: 10px; color: #e8d5ff;"></i>
+                                <p>No tienes conversaciones aún</p>
+                            </div>
+                        `;
+                        return;
+                    }
+                    
+                    chatsList.innerHTML = chats.map(chat => `
+                        <div class="chat-item ${isCurrentChat(chat.usuario_id) ? 'active' : ''}" 
+                             onclick="window.location.href='/chat/${chat.usuario_id}?curso=${chat.curso_codigo}'">
+                            <div class="chat-avatar">${chat.usuario_nombre.substring(0, 2).toUpperCase()}</div>
+                            <div class="chat-info">
+                                <div class="chat-name">${chat.usuario_nombre}</div>
+                                <div class="chat-last-message">
+                                    ${chat.ultimo_mensaje ? chat.ultimo_mensaje.substring(0, 30) + '...' : 'No hay mensajes'}
+                                </div>
+                                <div style="font-size: 11px; color: #aaa;">
+                                    <i class="fas fa-book"></i> ${chat.curso_nombre}
+                                    ${chat.hijo_nombre ? ` · Hijo: ${chat.hijo_nombre}` : ''}
+                                </div>
+                            </div>
+                            <div class="chat-meta">
+                                ${chat.ultimo_mensaje_fecha ? `<span class="chat-time">${chat.ultimo_mensaje_fecha.split(' ')[0]}</span>` : ''}
+                                ${chat.no_leidos > 0 ? `<span class="unread-badge">${chat.no_leidos}</span>` : ''}
+                            </div>
+                        </div>
+                    `).join('');
+                });
+        }
+
+        function isCurrentChat(usuarioId) {
+            {% if otro_usuario %}
+            return usuarioId === '{{ otro_usuario.id }}';
+            {% endif %}
+            return false;
+        }
+
+        {% if otro_usuario %}
+        // Cargar mensajes del chat actual
+        function loadMessages() {
+            fetch(`/obtener_mensajes?usuario_id=${otroUsuario.id}&curso_codigo=${cursoCodigo}`)
+                .then(response => response.json())
+                .then(messages => {
+                    const messagesArea = document.getElementById('messagesArea');
+                    
+                    if (messages.length === 0) {
+                        messagesArea.innerHTML = `
+                            <div style="text-align: center; padding: 50px; color: #888;">
+                                <i class="fas fa-comment-dots" style="font-size: 50px; margin-bottom: 15px; color: #e8d5ff;"></i>
+                                <p>No hay mensajes aún. ¡Envía el primero!</p>
+                            </div>
+                        `;
+                        return;
+                    }
+                    
+                    messagesArea.innerHTML = messages.map(msg => `
+                        <div class="message ${msg.remitente_id === currentUser.id ? 'sent' : 'received'}">
+                            <div class="message-content">
+                                <div class="message-text">${msg.mensaje}</div>
+                                <div class="message-time">
+                                    ${msg.fecha}
+                                    ${msg.remitente_id === currentUser.id ? 
+                                        `<span class="message-status">
+                                            <i class="fas fa-${msg.leido ? 'check-double' : 'check'}"></i>
+                                        </span>` : ''}
+                                </div>
+                            </div>
+                        </div>
+                    `).join('');
+                    
+                    // Scroll al último mensaje
+                    messagesArea.scrollTop = messagesArea.scrollHeight;
+                });
+        }
+
+        // Enviar mensaje
+        function sendMessage() {
+            const input = document.getElementById('messageInput');
+            const mensaje = input.value.trim();
+            
+            if (!mensaje) return;
+            
+            const sendButton = document.getElementById('sendButton');
+            sendButton.disabled = true;
+            
+            fetch('/enviar_mensaje', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    destinatario_id: otroUsuario.id,
+                    destinatario_nombre: otroUsuario.nombre,
+                    curso_codigo: cursoCodigo,
+                    mensaje: mensaje
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    input.value = '';
+                    loadMessages(); // Recargar mensajes
+                    loadChats(); // Actualizar lista de chats
+                }
+            })
+            .finally(() => {
+                sendButton.disabled = false;
+            });
+        }
+
+        // Auto-refresh de mensajes cada 3 segundos
+        function startChatRefresh() {
+            if (chatInterval) clearInterval(chatInterval);
+            chatInterval = setInterval(() => {
+                loadMessages();
+                loadChats();
+            }, 3000);
+        }
+
+        // Inicializar
+        document.addEventListener('DOMContentLoaded', () => {
+            loadChats();
+            {% if otro_usuario %}
+            loadMessages();
+            startChatRefresh();
+            {% endif %}
+        });
+
+        // Limpiar intervalo al salir
+        window.addEventListener('beforeunload', () => {
+            if (chatInterval) clearInterval(chatInterval);
+        });
+        {% else %}
+        // Solo cargar lista de chats
+        document.addEventListener('DOMContentLoaded', loadChats);
+        {% endif %}
+    </script>
+</body>
+</html>

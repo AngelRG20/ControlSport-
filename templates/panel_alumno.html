@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel Alumno - ControlSport</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='panel.css') }}">
+</head>
+<body>
+
+<div class="sidebar">
+    <div class="logo">
+        <i class="fas fa-dumbbell"></i>
+        <span>ControlSport</span>
+    </div>
+    
+    <a href="#cursos" class="active">
+        <i class="fas fa-book"></i>
+        <span>Mis Cursos</span>
+    </a>
+    <a href="/inscripcion">
+        <i class="fas fa-plus-circle"></i>
+        <span>Inscribirme</span>
+    </a>
+    <a href="#perfil">
+        <i class="fas fa-user"></i>
+        <span>Mi Perfil</span>
+    </a>
+</div>
+
+<div class="content">
+    <div class="header">
+        <h1>¡Bienvenido de vuelta!</h1>
+        <div class="user-badge">
+            <i class="fas fa-user-graduate"></i>
+            <div class="user-info">
+                <div class="name">{{ session.user_name if session else 'Juan Pérez' }}</div>
+                <div class="role">{{ session.user_rol if session else 'Alumno' }}</div>
+            </div>
+        </div>
+        <a href="/logout" class="logout-btn">
+            <i class="fas fa-sign-out-alt"></i> Cerrar sesión
+        </a>
+    </div>
+
+    <!-- Estadísticas rápidas -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-book-open"></i>
+            </div>
+            <div class="stat-info">
+                <h3>Cursos inscritos</h3>
+                <div class="number">{{ cursos|length if cursos else 3 }}</div>
+            </div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-clock"></i>
+            </div>
+            <div class="stat-info">
+                <h3>Horas este mes</h3>
+                <div class="number">24</div>
+            </div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-trophy"></i>
+            </div>
+            <div class="stat-info">
+                <h3>Logros</h3>
+                <div class="number">5</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sección de cursos -->
+    <section id="cursos">
+        <div class="section-title">
+            <i class="fas fa-graduation-cap"></i>
+            <h2>Mis Cursos Inscritos</h2>
+        </div>
+
+        <div class="courses-grid">
+            {% if cursos and cursos|length > 0 %}
+                {% for curso in cursos %}
+                <div class="course-card" onclick="verCurso('{{ curso.codigo }}')">
+                    <div class="course-header">
+                        <h3>{{ curso.nombre }}</h3>
+                        <span class="course-code">{{ curso.codigo }}</span>
+                    </div>
+                    <p style="color: #666; font-size: 14px; margin-bottom: 15px;">
+                        <i class="fas fa-calendar" style="margin-right: 5px;"></i>
+                        {{ curso.horario }}
+                    </p>
+                    <div class="course-progress">
+                        <div class="progress-label">
+                            <span>Progreso</span>
+                            <span>{{ curso.progreso if curso.progreso else 0 }}%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: {{ curso.progreso if curso.progreso else 0 }}%"></div>
+                        </div>
+                    </div>
+                    <div class="course-footer">
+                        <span><i class="fas fa-users"></i> {{ curso.inscritos if curso.inscritos else 0 }} compañeros</span>
+                        <i class="fas fa-chevron-right"></i>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div style="grid-column: 1/-1; text-align: center; padding: 50px; background: white; border-radius: 16px;">
+                    <i class="fas fa-book-open" style="font-size: 50px; color: #e8d5ff;"></i>
+                    <p style="color: #888; margin-top: 15px;">No estás inscrito en ningún curso</p>
+                    <a href="/inscripcion" class="enroll-btn" style="display: inline-block; margin-top: 15px;">
+                        <i class="fas fa-plus"></i> Buscar cursos
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </section>
+
+    <!-- Sección de perfil -->
+<section id="perfil">
+    <div class="section-title">
+        <i class="fas fa-id-card"></i>
+        <h2>Mi Perfil</h2>
+    </div>
+
+    <div class="profile-card profile-card-small">
+        <div class="profile-header">
+            <div class="profile-avatar">{{ session.user_name[:2].upper() if session else 'JP' }}</div>
+            <div class="profile-info">
+                <h3>{{ session.user_name if session else 'Juan Pérez García' }}</h3>
+                <p><i class="fas fa-envelope"></i> {{ session.user_email if session else 'juan.perez@email.com' }}</p>
+                {% if usuario and usuario.get('telefono') %}
+                <p><i class="fas fa-phone"></i> {{ usuario.telefono }}</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="profile-details">
+            <div class="detail-item">
+                <i class="fas fa-id-card"></i>
+                <div>
+                    <div class="label">Documento</div>
+                    <div class="value">{{ usuario.documento if usuario and usuario.documento else 'No registrado' }}</div>
+                </div>
+            </div>
+            
+            <div class="detail-item">
+                <i class="fas fa-calendar-alt"></i>
+                <div>
+                    <div class="label">Fecha de nacimiento</div>
+                    <div class="value">{{ usuario.fecha_nacimiento if usuario and usuario.fecha_nacimiento else 'No registrada' }}</div>
+                </div>
+            </div>
+            
+            <div class="detail-item">
+                <i class="fas fa-user-tag"></i>
+                <div>
+                    <div class="label">Rol</div>
+                    <div class="value">{{ session.user_rol if session else 'Alumno' }}</div>
+                </div>
+            </div>
+            
+            <div class="detail-item">
+                <i class="fas fa-calendar-check"></i>
+                <div>
+                    <div class="label">Miembro desde</div>
+                    <div class="value">{{ usuario.fecha_registro if usuario and usuario.fecha_registro else '2024' }}</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Botón para editar perfil -->
+        <div style="margin-top: 20px; text-align: center;">
+            <button class="view-btn" onclick="editarPerfil()">
+                <i class="fas fa-edit"></i> Editar perfil
+            </button>
+        </div>
+    </div>
+</section>
+</div>
+
+<script>
+    function verCurso(codigo) {
+        alert('Ver curso: ' + codigo);
+
+    }
+</script>
+
+</body>
+</html>

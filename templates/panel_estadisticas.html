@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estadísticas - ControlSport</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='panel.css') }}">
+    <style>
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 25px;
+            margin-top: 20px;
+        }
+        .stats-card {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            border: 1px solid var(--border-color);
+            transition: all 0.3s ease;
+        }
+        .stats-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px var(--shadow);
+        }
+        .stats-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--border-color);
+        }
+        .stats-header h3 {
+            color: var(--primary-dark);
+            font-size: 20px;
+        }
+        .stats-header i {
+            font-size: 28px;
+            color: var(--primary-color);
+        }
+        .form-select {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            margin-bottom: 15px;
+            background: var(--secondary-color);
+        }
+        .btn-compartir {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .btn-compartir:hover {
+            background: #218838;
+        }
+        .grafico-container {
+            margin-top: 20px;
+            text-align: center;
+        }
+        .grafico-container img {
+            max-width: 100%;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        .alumnos-list {
+            max-height: 200px;
+            overflow-y: auto;
+            margin: 10px 0;
+        }
+        .alumno-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 10px;
+            background: var(--secondary-color);
+            border-radius: 8px;
+            margin-bottom: 5px;
+        }
+        .alumno-item input {
+            margin-right: 10px;
+        }
+        .tabla-datos {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        .tabla-datos th, .tabla-datos td {
+            padding: 8px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .tabla-datos th {
+            background: var(--secondary-color);
+            color: var(--primary-dark);
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="logo">
+            <i class="fas fa-dumbbell"></i>
+            <span>ControlSport</span>
+        </div>
+        <a href="/panel_entrenador">
+            <i class="fas fa-book"></i>
+            <span>Mis Cursos</span>
+        </a>
+        <a href="/estadisticas" class="active">
+            <i class="fas fa-chart-line"></i>
+            <span>Estadísticas</span>
+        </a>
+        <a href="#crear" onclick="openCreateModal()">
+            <i class="fas fa-plus-circle"></i>
+            <span>Crear Clase</span>
+        </a>
+        <a href="#perfil">
+            <i class="fas fa-user"></i>
+            <span>Mi Perfil</span>
+        </a>
+    </div>
+
+    <div class="content">
+        <div class="header">
+            <h1>Panel de Estadísticas</h1>
+            <div class="user-badge">
+                <i class="fas fa-chalkboard-teacher"></i>
+                <div class="user-info">
+                    <div class="name">{{ usuario.user_name }}</div>
+                    <div class="role">{{ usuario.user_rol }}</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Selector de Curso -->
+        <div class="stats-card" style="margin-bottom: 20px;">
+            <div class="stats-header">
+                <h3><i class="fas fa-chalkboard"></i> Seleccionar Curso</h3>
+            </div>
+            <select id="selectCurso" class="form-select" onchange="cargarAlumnos()">
+                <option value="">-- Seleccione un curso --</option>
+                {% for curso in cursos %}
+                <option value="{{ curso.id_curso }}">{{ curso.nombre }} ({{ curso.codigo }})</option>
+                {% endfor %}
+            </select>
+            <div id="alumnosContainer" style="display: none;">
+                <h4>Alumnos del curso:</h4>
+                <div class="alumnos-list" id="alumnosList"></div>
+            </div>
+        </div>
+
+        <div class="stats-container">
+            <!-- Tarjeta IMC -->
+            <div class="stats-card">
+                <div class="stats-header">
+                    <h3><i class="fas fa-weight-scale"></i> IMC (Índice de Masa Corporal)</h3>
+                    <button class="btn-compartir" onclick="compartirEstadistica('IMC')">
+                        <i class="fas fa-share-alt"></i> Compartir con alumnos
+                    </button>
+                </div>
+                <form id="formIMC" style="display: none;">
+                    <input type="hidden" id="imc_curso_id">
+                    <input type="hidden" id="imc_alumno_id">
+                    <div class="form-group">
+                        <label>Seleccionar Alumno</label>
+                        <select id="imc_alumno_select" class="form-select" required></select>
+                    </div>
+                    <div class="form-group">
+                        <label>Altura (metros)</label>
+                        <input type="number" id="altura" step="0.01" placeholder="Ej: 1.75" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Peso (kg)</label>
+                        <input type="number" id="peso" step="0.1" placeholder="Ej: 70.5" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Fecha</label>
+                        <input type="date" id="imc_fecha" required>
+                    </div>
+                    <button type="submit" class="enroll-btn" style="width: 100%;">Registrar IMC</button>
+                </form>
+                <div id="imc_grafico" class="grafico-container"></div>
+                <button class="view-btn" onclick="cargarGrafico('IMC')" style="width: 100%; margin-top: 10px;">
+                    <i class="fas fa-chart-simple"></i> Ver Gráfico
+                </button>
+            </div>
+
+            <!-- Tarjeta Asistencia -->
+            <div class="stats-card">
+                <div class="stats-header">
+                    <h3><i class="fas fa-calendar-check"></i> Asistencia</h3>
+                    <button class="btn-compartir" onclick="compartirEstadistica('Asistencia')">
+                        <i class="fas fa-share-alt"></i> Compartir
+                    </button>
+                </div>
+                <form id="formAsistencia" style="display: none;">
+                    <input type="hidden" id="asistencia_curso_id">
+                    <div class="form-group">
+                        <label>Fecha</label>
+                        <input type="date" id="asistencia_fecha" required>
+                    </div>
+                    <div id="asistencia_alumnos"></div>
+                    <button type="submit" class="enroll-btn" style="width: 100%;">Registrar Asistencia</button>
+                </form>
+                <div id="asistencia_grafico" class="grafico-container"></div>
+                <button class="view-btn" onclick="cargarGrafico('Asistencia')" style="width: 100%; margin-top: 10px;">
+                    <i class="fas fa-chart-simple"></i> Ver Gráfico
+                </button>
+            </div>
+
+            <!-- Tarjeta Tiempos (Atletismo) -->
+            <div class="stats-card">
+                <div class="stats-header">
+                    <h3><i class="fas fa-stopwatch"></i> Tiempos / Atletismo</h3>
+                    <button class="btn-compartir" onclick="compartirEstadistica('Tiempos')">
+                        <i class="fas fa-share-alt"></i> Compartir
+                    </button>
+                </div>
+                <form id="formTiempos" style="display: none;">
+                    <input type="hidden" id="tiempos_curso_id">
+                    <div class="form-group">
+                        <label>Seleccionar Alumno</label>
+                        <select id="tiempos_alumno_select" class="form-select" required></select>
+                    </div>
+                    <div class="form-group">
+                        <label>Tipo de Prueba</label>
+                        <select id="tipo_prueba" class="form-select" required>
+                            <option value="100m">100 metros planos</option>
+                            <option value="200m">200 metros planos</option>
+                            <option value="400m">400 metros planos</option>
+                            <option value="800m">800 metros planos</option>
+                            <option value="1500m">1500 metros planos</option>
+                            <option value="5000m">5000 metros planos</option>
+                            <option value="100m_libres">100m libres (natación)</option>
+                            <option value="carrera_5km">Carrera 5km</option>
+                            <option value="carrera_10km">Carrera 10km</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Tiempo (segundos)</label>
+                        <input type="number" id="tiempo_segundos" step="0.01" placeholder="Ej: 12.5" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Fecha</label>
+                        <input type="date" id="tiempos_fecha" required>
+                    </div>
+                    <button type="submit" class="enroll-btn" style="width: 100%;">Registrar Tiempo</button>
+                </form>
+                <div id="tiempos_grafico" class="grafico-container"></div>
+                <button class="view-btn" onclick="cargarGrafico('Tiempos')" style="width: 100%; margin-top: 10px;">
+                    <i class="fas fa-chart-simple"></i> Ver Gráfico
+                </button>
+            </div>
+
+            <!-- Tarjeta Goles/Encestos -->
+            <div class="stats-card">
+                <div class="stats-header">
+                    <h3><i class="fas fa-futbol"></i> Goles / Encestos</h3>
+                    <button class="btn-compartir" onclick="compartirEstadistica('Puntajes')">
+                        <i class="fas fa-share-alt"></i> Compartir
+                    </button>
+                </div>
+                <form id="formPuntajes" style="display: none;">
+                    <input type="hidden" id="puntajes_curso_id">
+                    <div class="form-group">
+                        <label>Seleccionar Alumno</label>
+                        <select id="puntajes_alumno_select" class="form-select" required></select>
+                    </div>
+                    <div class="form-group">
+                        <label>Deporte</label>
+                        <select id="tipo_deporte" class="form-select" required>
+                            <option value="Futbol">Fútbol</option>
+                            <option value="Baloncesto">Baloncesto</option>
+                            <option value="Tenis">Tenis</option>
+                            <option value="Voleibol">Voleibol</option>
+                            <option value="Otro">Otro</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Goles / Encestos</label>
+                        <input type="number" id="goles_encestos" min="0" placeholder="Cantidad" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Asistencias (opcional)</label>
+                        <input type="number" id="asistencias" min="0" value="0">
+                    </div>
+                    <div class="form-group">
+                        <label>Minutos Jugados</label>
+                        <input type="number" id="minutos_jugados" min="0" placeholder="Minutos">
+                    </div>
+                    <div class="form-group">
+                        <label>Fecha</label>
+                        <input type="date" id="puntajes_fecha" required>
+                    </div>
+                    <button type="submit" class="enroll-btn" style="width: 100%;">Registrar</button>
+                </form>
+                <div id="puntajes_grafico" class="grafico-container"></div>
+                <button class="view-btn" onclick="cargarGrafico('Puntajes')" style="width: 100%; margin-top: 10px;">
+                    <i class="fas fa-chart-simple"></i> Ver Gráfico
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let cursoActual = null;
+        let alumnos = [];
+
+        function cargarAlumnos() {
+            const cursoId = document.getElementById('selectCurso').value;
+            if (!cursoId) {
+                document.getElementById('alumnosContainer').style.display = 'none';
+                return;
+            }
+            
+            cursoActual = cursoId;
+            
+            fetch(`/api/alumnos_curso/${cursoId}`)
+                .then(response => response.json())
+                .then(data => {
+                    alumnos = data;
+                    
+                    // Mostrar contenedor de alumnos
+                    document.getElementById('alumnosContainer').style.display = 'block';
+                    const alumnosList = document.getElementById('alumnosList');
+                    alumnosList.innerHTML = alumnos.map(a => `
+                        <div class="alumno-item">
+                            <span>${a.nombre}</span>
+                            <button class="view-btn" onclick="seleccionarAlumno(${a.id}, '${a.nombre}')" style="padding: 4px 12px;">
+                                Seleccionar
+                            </button>
+                        </div>
+                    `).join('');
+                    
+                    // Actualizar selects en los formularios
+                    const selects = ['imc_alumno_select', 'tiempos_alumno_select', 'puntajes_alumno_select'];
+                    selects.forEach(selectId => {
+                        const select = document.getElementById(selectId);
+                        if (select) {
+                            select.innerHTML = '<option value="">-- Seleccionar alumno --</option>' + 
+                                alumnos.map(a => `<option value="${a.id}">${a.nombre}</option>`).join('');
+                        }
+                    });
+                    
+                    // Mostrar formularios
+                    document.getElementById('formIMC').style.display = 'block';
+                    document.getElementById('formAsistencia').style.display = 'block';
+                    document.getElementById('formTiempos').style.display = 'block';
+                    document.getElementById('formPuntajes').style.display = 'block';
+                    
+                    // Configurar campos ocultos
+                    document.getElementById('imc_curso_id').value = cursoId;
+                    document.getElementById('asistencia_curso_id').value = cursoId;
+                    document.getElementById('tiempos_curso_id').value = cursoId;
+                    document.getElementById('puntajes_curso_id').value = cursoId;
+                    
+                    // Cargar lista de asistencia
+                    cargarListaAsistencia(cursoId);
+                });
+        }
+        
+        function cargarListaAsistencia(cursoId) {
+            fetch(`/api/alumnos_curso/${cursoId}`)
+                .then(response => response.json())
+                .then(data => {
+                    const container = document.getElementById('asistencia_alumnos');
+                    container.innerHTML = data.map(a => `
+                        <div class="alumno-item">
+                            <label>
+                                <input type="checkbox" name="asistencia_${a.id}" value="1">
+                                ${a.nombre}
+                            </label>
+                        </div>
+                    `).join('');
+                });
+        }
+        
+        function seleccionarAlumno(id, nombre) {
+            alert(`Alumno seleccionado: ${nombre}\nPuedes registrar sus datos en las tarjetas de estadísticas.`);
+        }
+        
+        // Registrar IMC
+        document.getElementById('formIMC').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const data = {
+                id_alumno: document.getElementById('imc_alumno_select').value,
+                id_curso: document.getElementById('imc_curso_id').value,
+                altura: parseFloat(document.getElementById('altura').value),
+                peso: parseFloat(document.getElementById('peso').value),
+                fecha: document.getElementById('imc_fecha').value
+            };
+            
+            fetch('/api/registrar_imc', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(data)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert(`IMC registrado: ${data.imc}`);
+                    this.reset();
+                    cargarGrafico('IMC');
+                }
+            });
+        });
+        
+        // Registrar Asistencia
+        document.getElementById('formAsistencia').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const asistencias = [];
+            document.querySelectorAll('#asistencia_alumnos input[type="checkbox"]').forEach((chk, index) => {
+                asistencias.push({
+                    id_alumno: alumnos[index]?.id,
+                    presente: chk.checked
+                });
+            });
+            
+            const data = {
+                id_curso: document.getElementById('asistencia_curso_id').value,
+                fecha: document.getElementById('asistencia_fecha').value,
+                asistencias: asistencias
+            };
+            
+            fetch('/api/registrar_asistencia', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(data)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('Asistencia registrada');
+                    this.reset();
+                    cargarGrafico('Asistencia');
+                }
+            });
+        });
+        
+        // Registrar Tiempo
+        document.getElementById('formTiempos').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const data = {
+                id_alumno: document.getElementById('tiempos_alumno_select').value,
+                id_curso: document.getElementById('tiempos_curso_id').value,
+                tipo_prueba: document.getElementById('tipo_prueba').value,
+                tiempo_segundos: parseFloat(document.getElementById('tiempo_segundos').value),
+                fecha: document.getElementById('tiempos_fecha').value
+            };
+            
+            fetch('/api/registrar_tiempo', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(data)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('Tiempo registrado');
+                    this.reset();
+                    cargarGrafico('Tiempos');
+                }
+            });
+        });
+        
+        // Registrar Puntaje
+        document.getElementById('formPuntajes').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const data = {
+                id_alumno: document.getElementById('puntajes_alumno_select').value,
+                id_curso: document.getElementById('puntajes_curso_id').value,
+                tipo_deporte: document.getElementById('tipo_deporte').value,
+                goles_encestos: parseInt(document.getElementById('goles_encestos').value),
+                asistencias: parseInt(document.getElementById('asistencias').value),
+                minutos_jugados: parseInt(document.getElementById('minutos_jugados').value),
+                fecha: document.getElementById('puntajes_fecha').value
+            };
+            
+            fetch('/api/registrar_puntaje', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(data)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('Registro guardado');
+                    this.reset();
+                    cargarGrafico('Puntajes');
+                }
+            });
+        });
+        
+        function cargarGrafico(tipo) {
+            const cursoId = document.getElementById('selectCurso').value;
+            if (!cursoId) {
+                alert('Seleccione un curso primero');
+                return;
+            }
+            
+            let url = `/api/obtener_grafico?tipo=${tipo}&id_curso=${cursoId}`;
+            
+            fetch(url)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.imagen) {
+                        const container = document.getElementById(`${tipo.toLowerCase()}_grafico`);
+                        container.innerHTML = `<img src="data:image/png;base64,${data.imagen}" alt="Gráfico ${tipo}">`;
+                    } else {
+                        document.getElementById(`${tipo.toLowerCase()}_grafico`).innerHTML = '<p style="color: #888;">No hay datos para mostrar</p>';
+                    }
+                });
+        }
+        
+        function compartirEstadistica(tipo) {
+            const cursoId = document.getElementById('selectCurso').value;
+            if (!cursoId) {
+                alert('Seleccione un curso primero');
+                return;
+            }
+            
+            fetch('/api/compartir_estadistica', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({
+                    id_curso: cursoId,
+                    tipo_estadistica: tipo
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert(`Estadísticas de ${tipo} compartidas con los alumnos del curso`);
+                }
+            });
+        }
+        
+        function openCreateModal() {
+            // Aquí va el modal para crear curso (como el que ya tienes)
+            alert('Crear nuevo curso');
+        }
+    </script>
+</body>
+</html>

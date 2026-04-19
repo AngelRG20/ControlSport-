@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inscripción a Cursos - ControlSport</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            display: flex;
+            background: linear-gradient(135deg, #faf5ff 0%, #ffffff 100%);
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 280px;
+            background: linear-gradient(180deg, #8a2be2, #6a0dad);
+            color: white;
+            padding: 25px 15px;
+            height: 100vh;
+            position: fixed;
+            left: 0;
+            top: 0;
+            transition: all 0.3s ease;
+            z-index: 1000;
+            box-shadow: 4px 0 20px rgba(106, 13, 173, 0.3);
+            overflow-y: auto;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 0 10px 30px;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.2);
+            margin-bottom: 25px;
+        }
+
+        .logo i {
+            font-size: 35px;
+            color: white;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 10px;
+            border-radius: 12px;
+        }
+
+        .logo span {
+            font-size: 20px;
+            font-weight: 600;
+            color: white;
+        }
+
+        .sidebar a {
+            color: rgba(255, 255, 255, 0.9);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            margin: 8px 0;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+            gap: 12px;
+        }
+
+        .sidebar a i {
+            width: 25px;
+            font-size: 18px;
+            text-align: center;
+        }
+
+        .sidebar a:hover {
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateX(5px);
+        }
+
+        .sidebar a.active {
+            background: rgba(255, 255, 255, 0.2);
+            border-left: 4px solid white;
+        }
+
+        .content {
+            margin-left: 280px;
+            padding: 30px;
+            width: calc(100% - 280px);
+            transition: margin-left 0.3s;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #e8d5ff;
+        }
+
+        .header h1 {
+            color: #6a0dad;
+            font-size: 28px;
+            font-weight: 600;
+        }
+
+        .back-btn {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: white;
+            color: #8a2be2;
+            padding: 10px 20px;
+            border-radius: 12px;
+            text-decoration: none;
+            font-weight: 500;
+            border: 2px solid #e8d5ff;
+            transition: all 0.3s ease;
+        }
+
+        .back-btn:hover {
+            background: #f5f0ff;
+            border-color: #8a2be2;
+            transform: translateX(-5px);
+        }
+
+        .search-section {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(138, 43, 226, 0.1);
+            border: 1px solid #e8d5ff;
+            margin-bottom: 30px;
+        }
+
+        .search-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+
+        .search-title i {
+            font-size: 24px;
+            color: #8a2be2;
+            background: #f5f0ff;
+            padding: 8px;
+            border-radius: 10px;
+        }
+
+        .search-title h2 {
+            color: #6a0dad;
+            font-size: 22px;
+        }
+
+        .search-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        .search-box {
+            position: relative;
+        }
+
+        .search-box label {
+            display: block;
+            margin-bottom: 10px;
+            color: #4a4a4a;
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        .search-box label i {
+            color: #8a2be2;
+            margin-right: 5px;
+        }
+
+        .search-input {
+            position: relative;
+        }
+
+        .search-input i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #8a2be2;
+            font-size: 16px;
+        }
+
+        .search-input input {
+            width: 100%;
+            padding: 15px 15px 15px 45px;
+            border: 2px solid #e8d5ff;
+            border-radius: 12px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: #faf5ff;
+        }
+
+        .search-input input:focus {
+            outline: none;
+            border-color: #8a2be2;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(138, 43, 226, 0.1);
+        }
+
+        .courses-section {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(138, 43, 226, 0.1);
+            border: 1px solid #e8d5ff;
+        }
+
+        .courses-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .courses-header h3 {
+            color: #6a0dad;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .courses-header h3 i {
+            color: #8a2be2;
+        }
+
+        .results-count {
+            background: #f5f0ff;
+            color: #8a2be2;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .course-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .course-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px;
+            background: #faf5ff;
+            border-radius: 16px;
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .course-item:hover {
+            border-color: #8a2be2;
+            background: white;
+            transform: translateX(5px);
+            box-shadow: 0 5px 15px rgba(138, 43, 226, 0.1);
+        }
+
+        .course-info {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .course-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #8a2be2, #b87cf7);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+        }
+
+        .course-details h4 {
+            color: #6a0dad;
+            font-size: 18px;
+            margin-bottom: 5px;
+        }
+
+        .course-details p {
+            color: #888;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .course-code {
+            background: white;
+            color: #8a2be2;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            border: 1px solid #e8d5ff;
+        }
+
+        .enroll-btn {
+            background: linear-gradient(135deg, #8a2be2, #6a0dad);
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .enroll-btn:hover:not(:disabled) {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(138, 43, 226, 0.3);
+        }
+
+        .enroll-btn:disabled {
+            background: linear-gradient(135deg, #ccc, #999);
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        .user-badge {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            background: white;
+            padding: 10px 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(138, 43, 226, 0.1);
+            border: 1px solid #e8d5ff;
+        }
+
+        .user-badge i {
+            font-size: 24px;
+            color: #8a2be2;
+            background: #f5f0ff;
+            padding: 8px;
+            border-radius: 50%;
+        }
+
+        .user-info {
+            text-align: right;
+        }
+
+        .user-info .name {
+            font-weight: 600;
+            color: #6a0dad;
+        }
+
+        .user-info .role {
+            font-size: 12px;
+            color: #888;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 80px;
+            }
+            
+            .sidebar .logo span,
+            .sidebar a span {
+                display: none;
+            }
+            
+            .content {
+                margin-left: 80px;
+                width: calc(100% - 80px);
+            }
+            
+            .search-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="sidebar">
+    <div class="logo">
+        <i class="fas fa-dumbbell"></i>
+        <span>ControlSport</span>
+    </div>
+    
+    {% if session.user_rol == 'Alumno' %}
+    <a href="/panel_alumno">
+        <i class="fas fa-book"></i>
+        <span>Mis Cursos</span>
+    </a>
+    {% elif session.user_rol == 'Padre' %}
+    <a href="/panel_padre">
+        <i class="fas fa-book"></i>
+        <span>Cursos de mis hijos</span>
+    </a>
+    {% endif %}
+    
+    <a href="/inscripcion" class="active">
+        <i class="fas fa-plus-circle"></i>
+        <span>Inscribirme</span>
+    </a>
+    
+    <a href="/panel_alumno#perfil">
+        <i class="fas fa-user"></i>
+        <span>Mi Perfil</span>
+    </a>
+</div>
+
+<div class="content">
+    <div class="header">
+        <h1>Inscripción a Cursos</h1>
+        <div class="user-badge">
+            <i class="fas {% if session.user_rol == 'Alumno' %}fa-user-graduate{% else %}fa-user-friends{% endif %}"></i>
+            <div class="user-info">
+                <div class="name">{{ session.user_name }}</div>
+                <div class="role">{{ session.user_rol }}</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="search-section">
+        <div class="search-title">
+            <i class="fas fa-search"></i>
+            <h2>Buscar cursos disponibles</h2>
+        </div>
+        
+        <div class="search-grid">
+            <div class="search-box">
+                <label><i class="fas fa-book"></i> Por nombre</label>
+                <div class="search-input">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="searchByName" placeholder="Ej: Fútbol, Natación..." onkeyup="filterCourses()">
+                </div>
+            </div>
+            
+            <div class="search-box">
+                <label><i class="fas fa-barcode"></i> Por código</label>
+                <div class="search-input">
+                    <i class="fas fa-hashtag"></i>
+                    <input type="text" id="searchByCode" placeholder="Ej: FUT-101" onkeyup="filterCoursesByCode()">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="courses-section">
+        <div class="courses-header">
+            <h3>
+                <i class="fas fa-list"></i>
+                Cursos disponibles
+            </h3>
+            <span class="results-count" id="resultsCount">0 cursos</span>
+        </div>
+        
+        <div class="course-list" id="courseList">
+            <!-- Los cursos se cargan dinámicamente -->
+        </div>
+    </div>
+</div>
+
+<script>
+    let coursesData = [];
+
+    function showModal(title, message) {
+        const modal = document.createElement('div');
+        modal.style.cssText = `
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+        `;
+        
+        modal.innerHTML = `
+            <div style="background: white; padding: 30px; border-radius: 16px; max-width: 400px; text-align: center;">
+                <i class="fas fa-check-circle" style="font-size: 50px; color: #28a745; margin-bottom: 15px;"></i>
+                <h3 style="color: #6a0dad; margin-bottom: 10px;">${title}</h3>
+                <p style="color: #666; margin-bottom: 20px;">${message}</p>
+                <button onclick="this.parentElement.parentElement.remove()" style="background: #8a2be2; color: white; border: none; padding: 10px 30px; border-radius: 8px; cursor: pointer;">
+                    Aceptar
+                </button>
+            </div>
+        `;
+        
+        document.body.appendChild(modal);
+    }
+
+    function enrollCourse(courseCode, event) {
+        const curso = coursesData.find(c => c.codigo === courseCode);
+        
+        {% if session.user_rol == 'Padre' %}
+            if (!confirm(`¿Inscribirte como OYENTE al curso ${curso.nombre}?`)) {
+                return;
+            }
+            
+            fetch('/inscripcion_padre', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    curso_codigo: courseCode,
+                    hijo_id: null,
+                    hijo_nombre: null
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showModal('Inscripción exitosa', 
+                        'Te has inscrito como oyente. Ahora puedes ver el curso y hablar con el entrenador.');
+                    
+                    if (event) {
+                        event.target.closest('.enroll-btn').disabled = true;
+                        event.target.closest('.enroll-btn').innerHTML = '<i class="fas fa-check"></i> Inscrito';
+                    }
+                } else {
+                    alert('Error: ' + data.error);
+                }
+            })
+            .catch(error => {
+                alert('Error al procesar la solicitud');
+            });
+        
+        {% else %}
+            if (!confirm(`¿Solicitar inscripción al curso ${curso.nombre}?`)) {
+                return;
+            }
+            
+            fetch('/solicitar_inscripcion', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    curso_codigo: courseCode
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showModal('Solicitud enviada', 
+                        'Tu solicitud ha sido enviada al entrenador. Espera su confirmación.');
+                    
+                    if (event) {
+                        event.target.closest('.enroll-btn').disabled = true;
+                        event.target.closest('.enroll-btn').innerHTML = '<i class="fas fa-hourglass-half"></i> Pendiente';
+                    }
+                } else {
+                    alert('Error: ' + data.error);
+                }
+            })
+            .catch(error => {
+                alert('Error al procesar la solicitud');
+            });
+        {% endif %}
+    }
+
+    function loadAvailableCourses() {
+        fetch('/cursos_disponibles')
+            .then(response => response.json())
+            .then(cursos => {
+                coursesData = cursos;
+                displayCourses(cursos);
+                document.getElementById('resultsCount').textContent = cursos.length + ' cursos';
+            });
+    }
+
+    function displayCourses(cursos) {
+        const courseList = document.getElementById('courseList');
+        
+        if (cursos.length === 0) {
+            courseList.innerHTML = `
+                <div style="text-align: center; padding: 50px;">
+                    <i class="fas fa-search" style="font-size: 50px; color: #e8d5ff; margin-bottom: 15px;"></i>
+                    <p style="color: #888;">No hay cursos disponibles</p>
+                </div>
+            `;
+            return;
+        }
+        
+        courseList.innerHTML = cursos.map(curso => `
+            <div class="course-item">
+                <div class="course-info">
+                    <div class="course-icon">
+                        <i class="fas fa-futbol"></i>
+                    </div>
+                    <div class="course-details">
+                        <h4>${curso.nombre}</h4>
+                        <p>
+                            <i class="fas fa-calendar"></i> ${curso.horario || 'Horario flexible'}
+                            <span style="margin-left: 15px;"><i class="fas fa-users"></i> Cupo: ${curso.inscritos || 0}/${curso.cupo_maximo}</span>
+                        </p>
+                        <p style="font-size: 12px; color: #8a2be2;">
+                            <i class="fas fa-chalkboard-teacher"></i> Entrenador: ${curso.entrenador_nombre}
+                        </p>
+                    </div>
+                </div>
+                <div style="display: flex; align-items: center; gap: 15px;">
+                    <span class="course-code">${curso.codigo}</span>
+                    <button class="enroll-btn" onclick="enrollCourse('${curso.codigo}', event)">
+                        {% if session.user_rol == 'Padre' %}
+                            <i class="fas fa-plus-circle"></i> Inscribirme como oyente
+                        {% else %}
+                            <i class="fas fa-plus-circle"></i> Solicitar inscripción
+                        {% endif %}
+                    </button>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function filterCourses() {
+        const searchValue = document.getElementById('searchByName').value.toLowerCase();
+        document.getElementById('searchByCode').value = '';
+        
+        if (searchValue === '') {
+            displayCourses(coursesData);
+            document.getElementById('resultsCount').textContent = coursesData.length + ' cursos';
+        } else {
+            const filtered = coursesData.filter(course => 
+                course.nombre.toLowerCase().includes(searchValue)
+            );
+            displayCourses(filtered);
+            document.getElementById('resultsCount').textContent = filtered.length + ' cursos';
+        }
+    }
+
+    function filterCoursesByCode() {
+        const searchValue = document.getElementById('searchByCode').value.toUpperCase();
+        document.getElementById('searchByName').value = '';
+        
+        if (searchValue === '') {
+            displayCourses(coursesData);
+            document.getElementById('resultsCount').textContent = coursesData.length + ' cursos';
+        } else {
+            const filtered = coursesData.filter(course => 
+                course.codigo.toUpperCase().includes(searchValue)
+            );
+            displayCourses(filtered);
+            document.getElementById('resultsCount').textContent = filtered.length + ' cursos';
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', loadAvailableCourses);
+</script>
+
+</body>
+</html>

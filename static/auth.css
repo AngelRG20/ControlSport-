@@ -1,0 +1,286 @@
+/* ==================== ESTILOS PARA LOGIN Y REGISTRO ==================== */
+/* Este archivo contiene TODOS los estilos para login y registro */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+    background: linear-gradient(135deg, #8a2be2, #6a0dad);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+/* Contenedor común para login y registro */
+.login-container,
+.register-container {
+    background: white;
+    border-radius: 20px;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+    width: 100%;
+    max-width: 500px;
+    padding: 40px;
+    animation: slideUp 0.5s ease;
+}
+
+/* Para login (más pequeño) */
+.login-container {
+    max-width: 420px;
+}
+
+/* Para registro (más ancho) */
+.register-container {
+    max-width: 500px;
+}
+
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Logo */
+.logo {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.logo i {
+    font-size: 50px;
+    color: #8a2be2;
+    background: #f5f0ff;
+    padding: 15px;
+    border-radius: 50%;
+    margin-bottom: 10px;
+    display: inline-block;
+}
+
+.logo h1 {
+    color: #6a0dad;
+    font-size: 24px;
+    font-weight: 700;
+    margin: 0;
+}
+
+.logo p {
+    color: #888;
+    font-size: 14px;
+    margin-top: 5px;
+}
+
+/* Formularios */
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 8px;
+    color: #4a4a4a;
+    font-weight: 500;
+    font-size: 14px;
+}
+
+/* Input group con íconos */
+.input-group {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.input-group i {
+    position: absolute;
+    left: 15px;
+    color: #8a2be2;
+    font-size: 16px;
+    z-index: 1;
+}
+
+.input-group input,
+.input-group select {
+    width: 100%;
+    padding: 12px 12px 12px 45px;
+    border: 2px solid #e8d5ff;
+    border-radius: 10px;
+    font-size: 15px;
+    transition: all 0.3s ease;
+    background: #faf5ff;
+}
+
+/* Estilo específico para select (con flecha personalizada) */
+.input-group select {
+    appearance: none;
+    background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a2be2' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+    background-repeat: no-repeat;
+    background-position: right 15px center;
+    background-size: 15px;
+    padding-right: 40px;
+}
+
+.input-group input:focus,
+.input-group select:focus {
+    outline: none;
+    border-color: #8a2be2;
+    background: white;
+    box-shadow: 0 0 0 4px rgba(138, 43, 226, 0.1);
+}
+
+.input-group input:hover,
+.input-group select:hover {
+    border-color: #b87cf7;
+}
+
+.input-group input::placeholder {
+    color: #bbb;
+}
+
+/* Botones */
+.btn-login,
+.btn-register {
+    width: 100%;
+    padding: 14px;
+    background: linear-gradient(135deg, #8a2be2, #6a0dad);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    box-shadow: 0 4px 15px rgba(106, 13, 173, 0.3);
+    margin-top: 10px;
+}
+
+.btn-login:hover,
+.btn-register:hover {
+    background: linear-gradient(135deg, #6a0dad, #8a2be2);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(106, 13, 173, 0.4);
+}
+
+.btn-login:active,
+.btn-register:active {
+    transform: translateY(0);
+}
+
+/* Enlaces */
+.register-link,
+.login-link {
+    text-align: center;
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 2px solid #f0e6ff;
+}
+
+.register-link a,
+.login-link a {
+    color: #8a2be2;
+    text-decoration: none;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 20px;
+    border-radius: 20px;
+}
+
+.register-link a:hover,
+.login-link a:hover {
+    background: #f5f0ff;
+    color: #6a0dad;
+    transform: translateX(5px);
+}
+
+/* Mensajes flash */
+.flash-messages {
+    margin-bottom: 20px;
+}
+
+.flash-message {
+    padding: 12px 15px;
+    border-radius: 8px;
+    margin-bottom: 10px;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    animation: slideIn 0.3s ease;
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateX(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+.flash-message.error {
+    background: #fff0f0;
+    color: #dc3545;
+    border-left: 4px solid #dc3545;
+}
+
+.flash-message.success {
+    background: #f0fff0;
+    color: #28a745;
+    border-left: 4px solid #28a745;
+}
+
+.flash-message i {
+    font-size: 16px;
+}
+
+/* Responsive */
+@media (max-width: 480px) {
+    .login-container,
+    .register-container {
+        padding: 30px 20px;
+        margin: 15px;
+    }
+
+    .logo i {
+        font-size: 40px;
+        padding: 12px;
+    }
+
+    .logo h1 {
+        font-size: 22px;
+    }
+
+    .input-group input,
+    .input-group select {
+        padding: 10px 10px 10px 40px;
+        font-size: 14px;
+    }
+
+    .btn-login,
+    .btn-register {
+        padding: 12px;
+        font-size: 14px;
+    }
+    /* Texto de ayuda para campos */
+small {
+    display: block;
+    margin-top: 5px;
+    color: #888;
+    font-size: 12px;
+}
+}

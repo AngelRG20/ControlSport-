@@ -1,0 +1,1099 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel Padre - ControlSport</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            display: flex;
+            background: linear-gradient(135deg, #faf5ff 0%, #ffffff 100%);
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 280px;
+            background: linear-gradient(180deg, #8a2be2, #6a0dad);
+            color: white;
+            padding: 25px 15px;
+            height: 100vh;
+            position: fixed;
+            left: 0;
+            top: 0;
+            transition: all 0.3s ease;
+            z-index: 1000;
+            box-shadow: 4px 0 20px rgba(106, 13, 173, 0.3);
+            overflow-y: auto;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 0 10px 30px;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.2);
+            margin-bottom: 25px;
+        }
+
+        .logo i {
+            font-size: 35px;
+            color: white;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 10px;
+            border-radius: 12px;
+        }
+
+        .logo span {
+            font-size: 20px;
+            font-weight: 600;
+            color: white;
+        }
+
+        .sidebar a {
+            color: rgba(255, 255, 255, 0.9);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            margin: 8px 0;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+            gap: 12px;
+            position: relative;
+        }
+
+        .sidebar a i {
+            width: 25px;
+            font-size: 18px;
+            text-align: center;
+        }
+
+        .sidebar a:hover {
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateX(5px);
+        }
+
+        .sidebar a.active {
+            background: rgba(255, 255, 255, 0.2);
+            border-left: 4px solid white;
+        }
+
+        .notification-badge {
+            position: absolute;
+            right: 15px;
+            background: #dc3545;
+            color: white;
+            font-size: 11px;
+            padding: 2px 6px;
+            border-radius: 10px;
+            min-width: 18px;
+            text-align: center;
+        }
+
+        .content {
+            margin-left: 280px;
+            padding: 30px;
+            width: calc(100% - 280px);
+            transition: margin-left 0.3s;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #e8d5ff;
+        }
+
+        .header h1 {
+            color: #6a0dad;
+            font-size: 28px;
+            font-weight: 600;
+        }
+
+        .user-badge {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            background: white;
+            padding: 10px 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(138, 43, 226, 0.1);
+            border: 1px solid #e8d5ff;
+        }
+
+        .user-badge i {
+            font-size: 24px;
+            color: #8a2be2;
+            background: #f5f0ff;
+            padding: 8px;
+            border-radius: 50%;
+        }
+
+        .user-info {
+            text-align: right;
+        }
+
+        .user-info .name {
+            font-weight: 600;
+            color: #6a0dad;
+        }
+
+        .user-info .role {
+            font-size: 12px;
+            color: #888;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 25px;
+            margin-bottom: 35px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(138, 43, 226, 0.1);
+            border: 1px solid #e8d5ff;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(138, 43, 226, 0.15);
+        }
+
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #f5f0ff, #e8d5ff);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .stat-icon i {
+            font-size: 30px;
+            color: #8a2be2;
+        }
+
+        .stat-info h3 {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .stat-info .number {
+            font-size: 28px;
+            font-weight: 700;
+            color: #6a0dad;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+            background: white;
+            padding: 10px;
+            border-radius: 12px;
+            border: 1px solid #e8d5ff;
+        }
+
+        .tab-btn {
+            padding: 12px 25px;
+            border: none;
+            background: transparent;
+            color: #666;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .tab-btn i {
+            font-size: 16px;
+        }
+
+        .tab-btn:hover {
+            background: #f5f0ff;
+            color: #8a2be2;
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, #8a2be2, #6a0dad);
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .section-title i {
+            font-size: 24px;
+            color: #8a2be2;
+            background: #f5f0ff;
+            padding: 8px;
+            border-radius: 10px;
+        }
+
+        .section-title h2 {
+            color: #6a0dad;
+            font-size: 22px;
+        }
+
+        .courses-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .course-card {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(138, 43, 226, 0.08);
+            border: 1px solid #e8d5ff;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .course-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #8a2be2, #b87cf7);
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+        }
+
+        .course-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(138, 43, 226, 0.15);
+        }
+
+        .course-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .course-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .course-header h3 {
+            color: #6a0dad;
+            font-size: 18px;
+        }
+
+        .course-code {
+            background: #f5f0ff;
+            color: #8a2be2;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .course-details {
+            margin: 15px 0;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .detail-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #666;
+            font-size: 14px;
+        }
+
+        .detail-item i {
+            width: 20px;
+            color: #8a2be2;
+        }
+
+        .hijo-badge {
+            background: #f5f0ff;
+            color: #8a2be2;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            margin-right: 5px;
+        }
+
+        .course-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #f0e6ff;
+        }
+
+        .view-btn {
+            background: transparent;
+            color: #8a2be2;
+            border: 2px solid #8a2be2;
+            padding: 8px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .view-btn:hover {
+            background: #8a2be2;
+            color: white;
+        }
+
+        .enroll-btn {
+            background: linear-gradient(135deg, #28a745, #218838);
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .enroll-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(40, 167, 69, 0.3);
+        }
+
+        .chat-btn {
+            background: linear-gradient(135deg, #8a2be2, #6a0dad);
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .chat-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(138, 43, 226, 0.3);
+        }
+
+        .chats-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .chat-item {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            border: 1px solid #e8d5ff;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .chat-item:hover {
+            border-color: #8a2be2;
+            box-shadow: 0 5px 15px rgba(138, 43, 226, 0.1);
+            transform: translateX(5px);
+        }
+
+        .chat-item-info {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .chat-avatar {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #8a2be2, #b87cf7);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+            font-weight: 600;
+        }
+
+        .chat-details h4 {
+            color: #6a0dad;
+            margin-bottom: 5px;
+        }
+
+        .chat-details p {
+            color: #888;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .last-message {
+            margin-top: 8px;
+            font-size: 13px;
+            color: #666;
+            max-width: 300px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .unread-badge {
+            background: #dc3545;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 20px;
+            font-size: 12px;
+            min-width: 20px;
+            text-align: center;
+        }
+
+        .course-detail-view {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            margin-top: 20px;
+        }
+
+        .course-header-detail {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #e8d5ff;
+        }
+
+        .materials-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .material-card {
+            background: #faf5ff;
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid #e8d5ff;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .material-card:hover {
+            transform: translateY(-5px);
+            border-color: #8a2be2;
+            box-shadow: 0 10px 20px rgba(138, 43, 226, 0.1);
+        }
+
+        .material-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #8a2be2, #b87cf7);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+            margin-bottom: 15px;
+        }
+
+        .material-card h4 {
+            color: #6a0dad;
+            margin-bottom: 5px;
+        }
+
+        .material-card p {
+            color: #888;
+            font-size: 13px;
+            margin-bottom: 10px;
+        }
+
+        .material-type {
+            display: inline-block;
+            padding: 4px 10px;
+            background: #e8d5ff;
+            color: #8a2be2;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .back-to-courses {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: #8a2be2;
+            text-decoration: none;
+            margin-bottom: 20px;
+            padding: 8px 16px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .back-to-courses:hover {
+            background: #f5f0ff;
+            transform: translateX(-5px);
+        }
+
+        .profile-card {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 10px 25px rgba(138, 43, 226, 0.1);
+            border: 1px solid #e8d5ff;
+        }
+
+        .profile-header {
+            display: flex;
+            align-items: center;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .profile-avatar {
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(135deg, #8a2be2, #6a0dad);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 40px;
+            font-weight: 600;
+        }
+
+        .profile-info h3 {
+            color: #6a0dad;
+            font-size: 28px;
+            margin-bottom: 5px;
+        }
+
+        .profile-info p {
+            color: #888;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .hijos-list {
+            margin-top: 20px;
+        }
+
+        .hijo-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px;
+            background: #f5f0ff;
+            border-radius: 12px;
+            margin-bottom: 10px;
+        }
+
+        .hijo-avatar {
+            width: 40px;
+            height: 40px;
+            background: #8a2be2;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+        }
+
+        .hijo-info h4 {
+            color: #6a0dad;
+            margin-bottom: 3px;
+        }
+
+        .hijo-info p {
+            color: #888;
+            font-size: 12px;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 80px;
+            }
+            
+            .sidebar .logo span,
+            .sidebar a span {
+                display: none;
+            }
+            
+            .content {
+                margin-left: 80px;
+                width: calc(100% - 80px);
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="sidebar">
+    <div class="logo">
+        <i class="fas fa-dumbbell"></i>
+        <span>ControlSport</span>
+    </div>
+    
+    <a href="#cursos" class="active" onclick="showSection('cursos')">
+        <i class="fas fa-book"></i>
+        <span>Cursos de mis hijos</span>
+    </a>
+    <a href="#chats" onclick="showSection('chats')">
+        <i class="fas fa-comments"></i>
+        <span>Mensajes</span>
+        <span class="notification-badge" id="chatNotification" style="display: none;">0</span>
+    </a>
+    <a href="/inscripcion">
+        <i class="fas fa-plus-circle"></i>
+        <span>Inscribirme (Oyente)</span>
+    </a>
+    <a href="#perfil" onclick="showSection('perfil')">
+        <i class="fas fa-user"></i>
+        <span>Mi Perfil</span>
+    </a>
+</div>
+
+<div class="content">
+    <div class="header">
+        <h1 id="pageTitle">Cursos de mis hijos</h1>
+        <div class="user-badge">
+            <i class="fas fa-user-friends"></i>
+            <div class="user-info">
+                <div class="name" id="userName">{{ session.user_name }}</div>
+                <div class="role" id="userRole">{{ session.user_rol }}</div>
+            </div>
+        </div>
+        <a href="/logout" class="logout-btn">
+            <i class="fas fa-sign-out-alt"></i> Cerrar sesión
+        </a>
+    </div>
+
+    <div id="cursosSection" class="section active">
+        <div class="section-title">
+            <i class="fas fa-graduation-cap"></i>
+            <h2>Cursos donde están mis hijos</h2>
+        </div>
+        
+        <div class="courses-grid" id="cursosGrid">
+            <!-- Cursos cargados dinámicamente -->
+        </div>
+    </div>
+
+    <div id="chatsSection" class="section">
+        <div class="section-title">
+            <i class="fas fa-comments"></i>
+            <h2>Conversaciones con entrenadores</h2>
+        </div>
+        
+        <div class="chats-list" id="chatsList">
+            <!-- Chats cargados dinámicamente -->
+        </div>
+    </div>
+
+    <div id="cursoDetalleSection" class="section">
+        <a href="#" class="back-to-courses" onclick="showCursos()">
+            <i class="fas fa-arrow-left"></i> Volver a cursos
+        </a>
+        
+        <div class="course-detail-view" id="cursoDetalle">
+            <!-- Detalle del curso -->
+        </div>
+    </div>
+
+    <div id="perfilSection" class="section">
+        <div class="section-title">
+            <i class="fas fa-id-card"></i>
+            <h2>Mi Perfil</h2>
+        </div>
+
+        <div class="profile-card">
+            <div class="profile-header">
+                <div class="profile-avatar" id="profileAvatar">{{ session.user_name[:2].upper() }}</div>
+                <div class="profile-info">
+                    <h3 id="profileName">{{ session.user_name }}</h3>
+                    <p id="profileEmail"><i class="fas fa-envelope"></i> {{ session.user_email }}</p>
+                </div>
+            </div>
+
+            <div class="hijos-list" id="hijosList">
+                <h4 style="color: #6a0dad; margin-bottom: 15px;">
+                    <i class="fas fa-child"></i> Mis hijos
+                </h4>
+                <!-- Hijos cargados dinámicamente -->
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const padreActual = {
+        id: '{{ session.user_id }}',
+        nombre: '{{ session.user_name }}',
+        email: '{{ session.user_email }}'
+    };
+
+    let cursosData = [];
+    let mensajesNoLeidos = 0;
+
+    function loadCursos() {
+        // En un sistema real, esto vendría del backend
+        // Por ahora usamos datos simulados
+        cursosData = [
+            {
+                codigo: 'FUT-101',
+                nombre: 'Fútbol Avanzado',
+                descripcion: 'Curso de fútbol para jugadores avanzados',
+                horario: 'Lunes y Miércoles 16:00-18:00',
+                cupo_maximo: 20,
+                categoria: 'Avanzado',
+                entrenador_id: 'entr-001',
+                entrenador_nombre: 'Carlos Rodríguez',
+                hijo_nombre: 'Juan Pérez',
+                hijo_id: 'alum-001',
+                padre_inscrito: true,
+                materiales: [
+                    { id: 1, titulo: 'Guía de entrenamiento', tipo: 'PDF', icono: 'fa-file-pdf' },
+                    { id: 2, titulo: 'Video técnica', tipo: 'VIDEO', icono: 'fa-video' }
+                ]
+            },
+            {
+                codigo: 'BAL-202',
+                nombre: 'Baloncesto',
+                descripcion: 'Curso de baloncesto',
+                horario: 'Martes y Jueves 17:00-19:00',
+                cupo_maximo: 15,
+                categoria: 'Intermedio',
+                entrenador_id: 'entr-001',
+                entrenador_nombre: 'Carlos Rodríguez',
+                hijo_nombre: 'María Pérez',
+                hijo_id: 'alum-002',
+                padre_inscrito: false,
+                materiales: [
+                    { id: 3, titulo: 'Manual de baloncesto', tipo: 'PDF', icono: 'fa-file-pdf' }
+                ]
+            }
+        ];
+        
+        displayCursos();
+    }
+
+    function displayCursos() {
+        const grid = document.getElementById('cursosGrid');
+        
+        if (cursosData.length === 0) {
+            grid.innerHTML = `
+                <div style="grid-column: 1/-1; text-align: center; padding: 50px; background: white; border-radius: 16px;">
+                    <i class="fas fa-child" style="font-size: 50px; color: #e8d5ff; margin-bottom: 15px;"></i>
+                    <p style="color: #888;">Tus hijos no están inscritos en ningún curso aún</p>
+                </div>
+            `;
+            return;
+        }
+        
+        grid.innerHTML = cursosData.map(curso => `
+            <div class="course-card">
+                <div class="course-header">
+                    <h3>${curso.nombre}</h3>
+                    <span class="course-code">${curso.codigo}</span>
+                </div>
+                
+                <div class="course-details">
+                    <div class="detail-item">
+                        <i class="fas fa-chalkboard-teacher"></i>
+                        <span>Entrenador: ${curso.entrenador_nombre}</span>
+                    </div>
+                    <div class="detail-item">
+                        <i class="fas fa-calendar"></i>
+                        <span>${curso.horario}</span>
+                    </div>
+                    <div style="margin-top: 10px;">
+                        <span class="hijo-badge">
+                            <i class="fas fa-user"></i> ${curso.hijo_nombre}
+                        </span>
+                    </div>
+                </div>
+                
+                <div class="course-footer">
+                    <button class="view-btn" onclick="verCurso('${curso.codigo}')">
+                        <i class="fas fa-eye"></i> Ver detalles
+                    </button>
+                    
+                    ${!curso.padre_inscrito ? `
+                        <button class="enroll-btn" onclick="inscribirseOyente('${curso.codigo}', '${curso.hijo_id}', '${curso.hijo_nombre}', event)">
+                            <i class="fas fa-plus-circle"></i> Inscribirme como oyente
+                        </button>
+                    ` : `
+                        <button class="chat-btn" onclick="irAChat('${curso.entrenador_id}', '${curso.codigo}')">
+                            <i class="fas fa-comment"></i> Chat con entrenador
+                        </button>
+                    `}
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function inscribirseOyente(cursoCodigo, hijoId, hijoNombre, event) {
+        if (!confirm('¿Inscribirte como oyente en este curso? Podrás ver los materiales y hablar con el entrenador.')) {
+            return;
+        }
+        
+        fetch('/inscripcion_padre', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                curso_codigo: cursoCodigo,
+                hijo_id: hijoId,
+                hijo_nombre: hijoNombre
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('¡Inscripción exitosa! Ahora puedes ver el curso y chatear con el entrenador.');
+                location.reload();
+            } else {
+                alert('Error: ' + data.error);
+            }
+        })
+        .catch(error => {
+            alert('Error al procesar la solicitud');
+        });
+    }
+
+    function verCurso(codigoCurso) {
+        const curso = cursosData.find(c => c.codigo === codigoCurso);
+        if (!curso) return;
+        
+        document.getElementById('cursoDetalle').innerHTML = `
+            <div class="course-header-detail">
+                <div>
+                    <h2 style="color: #6a0dad; margin-bottom: 10px;">${curso.nombre}</h2>
+                    <p><i class="fas fa-code"></i> Código: ${curso.codigo}</p>
+                    <p><i class="fas fa-chalkboard-teacher"></i> Entrenador: ${curso.entrenador_nombre}</p>
+                </div>
+            </div>
+            
+            <div style="margin-bottom: 30px;">
+                <h3 style="color: #6a0dad; margin-bottom: 10px;">Descripción</h3>
+                <p style="color: #666;">${curso.descripcion}</p>
+                <p style="color: #666; margin-top: 10px;"><i class="fas fa-clock"></i> Horario: ${curso.horario}</p>
+            </div>
+            
+            <div>
+                <h3 style="color: #6a0dad; margin-bottom: 20px;">
+                    <i class="fas fa-folder-open"></i> Materiales del curso
+                </h3>
+                
+                <div class="materials-grid">
+                    ${curso.materiales.map(material => `
+                        <div class="material-card" onclick="abrirMaterial()">
+                            <div class="material-icon">
+                                <i class="fas ${material.icono}"></i>
+                            </div>
+                            <h4>${material.titulo}</h4>
+                            <span class="material-type">${material.tipo}</span>
+                        </div>
+                    `).join('')}
+                </div>
+            </div>
+        `;
+        
+        document.getElementById('pageTitle').textContent = curso.nombre;
+        showSection('cursoDetalle');
+    }
+
+    function loadChats() {
+        fetch('/mis_chats')
+            .then(response => response.json())
+            .then(chats => {
+                const chatsList = document.getElementById('chatsList');
+                const notificationBadge = document.getElementById('chatNotification');
+                
+                mensajesNoLeidos = chats.reduce((total, chat) => total + (chat.no_leidos || 0), 0);
+                
+                if (mensajesNoLeidos > 0) {
+                    notificationBadge.style.display = 'inline';
+                    notificationBadge.textContent = mensajesNoLeidos;
+                } else {
+                    notificationBadge.style.display = 'none';
+                }
+                
+                if (chats.length === 0) {
+                    chatsList.innerHTML = `
+                        <div style="text-align: center; padding: 50px; background: white; border-radius: 16px;">
+                            <i class="fas fa-comments" style="font-size: 50px; color: #e8d5ff; margin-bottom: 15px;"></i>
+                            <p style="color: #888;">No tienes conversaciones con entrenadores aún</p>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                chatsList.innerHTML = chats.map(chat => `
+                    <div class="chat-item" onclick="irAChat('${chat.usuario_id}', '${chat.curso_codigo}')">
+                        <div class="chat-item-info">
+                            <div class="chat-avatar">${chat.usuario_nombre.substring(0, 2).toUpperCase()}</div>
+                            <div class="chat-details">
+                                <h4>${chat.usuario_nombre}</h4>
+                                <p>
+                                    <i class="fas fa-book"></i> ${chat.curso_nombre}
+                                    ${chat.hijo_nombre ? ` · Hijo: ${chat.hijo_nombre}` : ''}
+                                </p>
+                                ${chat.ultimo_mensaje ? `
+                                    <div class="last-message">
+                                        <i class="fas fa-reply"></i> ${chat.ultimo_mensaje}
+                                    </div>
+                                ` : ''}
+                            </div>
+                        </div>
+                        ${chat.no_leidos > 0 ? `<span class="unread-badge">${chat.no_leidos}</span>` : ''}
+                    </div>
+                `).join('');
+            });
+    }
+
+    function irAChat(entrenadorId, cursoCodigo) {
+        window.location.href = `/chat/${entrenadorId}?curso=${cursoCodigo}`;
+    }
+
+    function showCursos() {
+        document.getElementById('pageTitle').textContent = 'Cursos de mis hijos';
+        showSection('cursos');
+    }
+
+    function abrirMaterial() {
+        alert('Material abierto (simulación)');
+    }
+
+    function showSection(section) {
+        document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+        document.querySelectorAll('.sidebar a').forEach(a => a.classList.remove('active'));
+        
+        if (section === 'cursos') {
+            document.getElementById('cursosSection').classList.add('active');
+            document.querySelector('.sidebar a[href="#cursos"]').classList.add('active');
+            loadCursos();
+        } else if (section === 'chats') {
+            document.getElementById('chatsSection').classList.add('active');
+            document.querySelector('.sidebar a[href="#chats"]').classList.add('active');
+            loadChats();
+        } else if (section === 'cursoDetalle') {
+            document.getElementById('cursoDetalleSection').classList.add('active');
+        } else if (section === 'perfil') {
+            document.getElementById('perfilSection').classList.add('active');
+            document.querySelector('.sidebar a[href="#perfil"]').classList.add('active');
+            loadPerfil();
+        }
+    }
+
+    function loadPerfil() {
+        const hijosList = document.getElementById('hijosList');
+        
+        hijosList.innerHTML = `
+            <h4 style="color: #6a0dad; margin-bottom: 15px;">
+                <i class="fas fa-child"></i> Mis hijos
+            </h4>
+            <div class="hijo-item">
+                <div class="hijo-avatar">JP</div>
+                <div class="hijo-info">
+                    <h4>Juan Pérez</h4>
+                    <p>Email: juan@alumno.com · 1 curso</p>
+                </div>
+            </div>
+            <div class="hijo-item">
+                <div class="hijo-avatar">MP</div>
+                <div class="hijo-info">
+                    <h4>María Pérez</h4>
+                    <p>Email: maria@alumno.com · 1 curso</p>
+                </div>
+            </div>
+        `;
+    }
+
+    setInterval(() => {
+        if (document.getElementById('chatsSection').classList.contains('active')) {
+            loadChats();
+        } else {
+            fetch('/mis_chats')
+                .then(response => response.json())
+                .then(chats => {
+                    const totalNoLeidos = chats.reduce((total, chat) => total + (chat.no_leidos || 0), 0);
+                    const notificationBadge = document.getElementById('chatNotification');
+                    
+                    if (totalNoLeidos > 0) {
+                        notificationBadge.style.display = 'inline';
+                        notificationBadge.textContent = totalNoLeidos;
+                    } else {
+                        notificationBadge.style.display = 'none';
+                    }
+                });
+        }
+    }, 10000);
+
+    document.addEventListener('DOMContentLoaded', () => {
+        loadCursos();
+        loadPerfil();
+    });
+</script>
+
+</body>
+</html>
